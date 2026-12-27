@@ -1,0 +1,1743 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PixPat — Pixel Pattern (Vector SVG)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            base: 'var(--bg-base)',
+            panel: 'var(--bg-panel)',
+            bordercol: 'var(--border-col)',
+            tealacc: '#14b8a6',
+            orangeacc: '#f97316',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Tema Tampilan */
+    :root,
+    [data-theme="dark"] {
+      --bg-base: #0f172a;
+      --bg-panel: #1e293b;
+      --border-col: #334155;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --checker-a: #1e293b;
+      --checker-b: #0f172a;
+    }
+
+    [data-theme="light"] {
+      --bg-base: #f1f5f9;
+      --bg-panel: #ffffff;
+      --border-col: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --checker-a: #e2e8f0;
+      --checker-b: #ffffff;
+    }
+
+    /* Penyesuaian kontras teks otomatis untuk tema terang */
+    [data-theme="light"] .text-white,
+    [data-theme="light"] .text-slate-100,
+    [data-theme="light"] .text-slate-200,
+    [data-theme="light"] .text-slate-300 {
+      color: var(--text-main) !important;
+    }
+    [data-theme="light"] .text-slate-400 {
+      color: var(--text-muted) !important;
+    }
+    [data-theme="light"] .text-teal-200 {
+      color: #0f766e !important;
+    }
+
+    /* Pastikan judul PixPat selalu kontras di Dark maupun Light */
+    .brand-title {
+      color: #f8fafc !important;
+    }
+    [data-theme="light"] .brand-title {
+      color: #0f172a !important;
+    }
+    .brand-sub {
+      color: #2dd4bf !important;
+    }
+    [data-theme="light"] .brand-sub {
+      color: #0d9488 !important;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    /* Pola kotak-kotak transparan */
+    .checkerboard {
+      background-image:
+        linear-gradient(45deg, var(--checker-a) 25%, transparent 25%),
+        linear-gradient(-45deg, var(--checker-a) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, var(--checker-a) 75%),
+        linear-gradient(-45deg, transparent 75%, var(--checker-a) 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+      background-color: var(--checker-b);
+    }
+    /* Scrollbar rapi */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-base);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-col);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--text-muted);
+    }
+    /* Input range custom */
+    input[type="range"] {
+      accent-color: #14b8a6;
+    }
+    canvas {
+      touch-action: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-base text-slate-100 antialiased">
+
+  <!-- Header Utama -->
+  <header class="sticky top-0 z-30 bg-panel/95 backdrop-blur border-b border-bordercol px-3 sm:px-5 py-2.5">
+    <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-tealacc to-orangeacc flex items-center justify-center shadow-lg shadow-tealacc/20 shrink-0">
+          <svg class="w-5 h-5 text-slate-950" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges">
+            <rect x="2" y="2" width="4" height="4"/>
+            <rect x="10" y="2" width="4" height="4"/>
+            <rect x="6" y="6" width="4" height="4"/>
+            <rect x="2" y="10" width="4" height="4"/>
+            <rect x="10" y="10" width="4" height="4"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title text-sm sm:text-base font-bold leading-tight tracking-tight">
+            PixPat <span class="brand-sub font-medium text-xs sm:text-sm">— Pixel Pattern</span>
+          </h1>
+          <p class="text-[11px] text-slate-400 hidden sm:block">Editor Pixel-Art & Generator Pola Vektor SVG</p>
+        </div>
+      </div>
+
+      <!-- Tab Switcher -->
+      <div class="flex items-center bg-base p-1 rounded-xl border border-bordercol">
+        <button id="tabEditor" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-tealacc text-slate-950 shadow">
+          1. Editor Pixel Art
+        </button>
+        <button id="tabPattern" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white">
+          2. Pattern Maker
+        </button>
+      </div>
+
+      <!-- Aksi Cepat & Ekspor -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <select id="themeSelect" title="Pilih Tema Tampilan" class="px-2.5 py-1.5 rounded-lg bg-base border border-bordercol text-xs font-medium text-slate-300 focus:outline-none focus:border-tealacc cursor-pointer">
+          <option value="dark">🌙 Dark</option>
+          <option value="light">☀️ Light</option>
+        </select>
+        <button id="btnUndo" title="Urungkan (Ctrl+Z)" class="p-2 rounded-lg bg-base border border-bordercol text-slate-300 hover:text-white hover:border-slate-500 disabled:opacity-40 transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+        </button>
+        <button id="btnRedo" title="Ulangi (Ctrl+Y)" class="p-2 rounded-lg bg-base border border-bordercol text-slate-300 hover:text-white hover:border-slate-500 disabled:opacity-40 transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg>
+        </button>
+        <button id="btnClear" title="Bersihkan Kanvas" class="px-2.5 py-1.5 rounded-lg bg-base border border-bordercol text-xs font-medium text-rose-400 hover:bg-rose-500/10 hover:border-rose-500/40 transition hidden sm:inline-flex items-center gap-1">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+          Hapus
+        </button>
+        <div class="h-5 w-px bg-bordercol hidden sm:block"></div>
+        <button id="btnExportPixel" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-base border border-tealacc/50 text-tealacc hover:bg-tealacc hover:text-slate-950 text-xs font-semibold transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>SVG Tile</span>
+        </button>
+        <button id="btnExportPattern" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-orangeacc hover:bg-orange-500 text-slate-950 text-xs font-semibold transition flex items-center gap-1.5 shadow-sm shadow-orangeacc/30">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>SVG Pattern</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Konten Utama -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-4">
+
+    <!-- ==================== MODE 1: EDITOR PIXEL ART ==================== -->
+    <section id="viewEditor" class="grid grid-cols-1 lg:grid-cols-[270px_1fr_270px] gap-4 items-start">
+
+      <!-- Sidebar Kiri: Alat & Opsi Gambar -->
+      <aside class="bg-panel border border-bordercol rounded-2xl p-3.5 space-y-4">
+        <!-- Alat Gambar -->
+        <div>
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2.5">Alat Gambar</h2>
+          <div class="grid grid-cols-2 gap-1.5" id="toolButtons">
+            <button data-tool="pen" class="tool-btn flex items-center gap-2 px-2.5 py-2 rounded-xl border text-xs font-medium transition">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>
+              Pen / Dot
+            </button>
+            <button data-tool="eraser" class="tool-btn flex items-center gap-2 px-2.5 py-2 rounded-xl border text-xs font-medium transition">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 20H7L3 16a2 2 0 0 1 0-2.8L13.2 3a2 2 0 0 1 2.8 0L21 8a2 2 0 0 1 0 2.8L12 20"/></svg>
+              Hapus
+            </button>
+            <button data-tool="line" class="tool-btn flex items-center gap-2 px-2.5 py-2 rounded-xl border text-xs font-medium transition">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="19" x2="19" y2="5"/></svg>
+              Garis
+            </button>
+            <button data-tool="rect" class="tool-btn flex items-center gap-2 px-2.5 py-2 rounded-xl border text-xs font-medium transition">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="1"/></svg>
+              Kotak
+            </button>
+            <button data-tool="circle" class="tool-btn flex items-center gap-2 px-2.5 py-2 rounded-xl border text-xs font-medium transition">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/></svg>
+              Lingkaran
+            </button>
+            <button data-tool="bezier" class="tool-btn flex items-center gap-2 px-2.5 py-2 rounded-xl border text-xs font-medium transition">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 18C4 8 20 8 20 18"/><circle cx="4" cy="18" r="1.5" fill="currentColor"/><circle cx="20" cy="18" r="1.5" fill="currentColor"/><circle cx="12" cy="8" r="1.5" fill="currentColor"/></svg>
+              Bézier
+            </button>
+            <button data-tool="bucket" class="tool-btn flex items-center gap-2 px-2.5 py-2 rounded-xl border text-xs font-medium transition">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 11l-8-8-8.6 8.6a2 2 0 0 0 0 2.8l5.2 5.2c.8.8 2 .8 2.8 0L19 11z"/><path d="M22 20a2 2 0 1 1-4 0c0-1.6 2-4 2-4s2 2.4 2 4z"/></svg>
+              Bucket
+            </button>
+            <button data-tool="eyedropper" class="tool-btn flex items-center gap-2 px-2.5 py-2 rounded-xl border text-xs font-medium transition">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 22l1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="M15 6l3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4z"/></svg>
+              Pipet
+            </button>
+            <button data-tool="polygon" class="tool-btn flex items-center gap-2 px-2.5 py-2 rounded-xl border text-xs font-medium transition">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"/></svg>
+              Polygon
+            </button>
+            <button data-tool="star" class="tool-btn flex items-center gap-2 px-2.5 py-2 rounded-xl border text-xs font-medium transition">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              Star
+            </button>
+          </div>
+
+          <!-- Opsi Bentuk Isi (Fill) & Jumlah Sisi -->
+          <div class="mt-3 space-y-1.5">
+            <div class="flex items-center justify-between bg-base px-3 py-2 rounded-xl border border-bordercol">
+              <label for="chkFillShape" class="text-xs text-slate-300 cursor-pointer">Isi Bentuk (Kotak/Lingkaran/dll)</label>
+              <input id="chkFillShape" type="checkbox" class="w-4 h-4 accent-tealacc rounded cursor-pointer" />
+            </div>
+            <div class="flex items-center justify-between bg-base px-3 py-1.5 rounded-xl border border-bordercol">
+              <label for="inputShapeSides" class="text-xs text-slate-300">Sisi Polygon / Sudut Star</label>
+              <input id="inputShapeSides" type="number" min="3" max="12" value="5" class="w-14 px-2 py-1 rounded-lg bg-panel border border-bordercol text-xs text-center focus:outline-none focus:border-tealacc" />
+            </div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <label class="flex items-center justify-between bg-base px-2.5 py-1.5 rounded-xl border border-bordercol cursor-pointer">
+                <span class="text-xs text-slate-300">Mirror X</span>
+                <input id="chkMirrorX" type="checkbox" class="w-4 h-4 accent-tealacc rounded cursor-pointer" />
+              </label>
+              <label class="flex items-center justify-between bg-base px-2.5 py-1.5 rounded-xl border border-bordercol cursor-pointer">
+                <span class="text-xs text-slate-300">Mirror Y</span>
+                <input id="chkMirrorY" type="checkbox" class="w-4 h-4 accent-tealacc rounded cursor-pointer" />
+              </label>
+            </div>
+          </div>
+
+          <!-- Petunjuk Kurva Bezier -->
+          <div id="bezierHint" class="hidden mt-2.5 p-2.5 rounded-xl bg-tealacc/10 border border-tealacc/30 text-[11px] text-teal-200 leading-relaxed">
+            <strong>Mode Kurva Bézier:</strong><br/>
+            1. Klik & tarik dari titik awal ke titik akhir.<br/>
+            2. Gerakkan kursor untuk mengatur lengkungan kontrol.<br/>
+            3. Klik lagi untuk menerapkan kurva.
+            <button id="btnCancelBezier" class="mt-1.5 w-full py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium">Batal Kurva</button>
+          </div>
+        </div>
+
+        <hr class="border-bordercol" />
+
+        <!-- Ukuran Kanvas -->
+        <div>
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Ukuran Kanvas</h2>
+          <div class="grid grid-cols-3 gap-1.5 mb-2.5">
+            <button data-size="4" class="size-preset px-2 py-1.5 rounded-lg bg-base border border-bordercol text-xs font-medium hover:border-tealacc transition">4×4</button>
+            <button data-size="8" class="size-preset px-2 py-1.5 rounded-lg bg-base border border-bordercol text-xs font-medium hover:border-tealacc transition">8×8</button>
+            <button data-size="12" class="size-preset px-2 py-1.5 rounded-lg bg-base border border-bordercol text-xs font-medium hover:border-tealacc transition">12×12</button>
+            <button data-size="16" class="size-preset px-2 py-1.5 rounded-lg bg-base border border-bordercol text-xs font-medium hover:border-tealacc transition">16×16</button>
+            <button data-size="24" class="size-preset px-2 py-1.5 rounded-lg bg-base border border-bordercol text-xs font-medium hover:border-tealacc transition">24×24</button>
+            <button data-size="32" class="size-preset px-2 py-1.5 rounded-lg bg-base border border-bordercol text-xs font-medium hover:border-tealacc transition">32×32</button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <input id="inputGridW" type="number" min="2" max="64" value="8" class="w-full px-2 py-1.5 rounded-lg bg-base border border-bordercol text-xs text-center focus:outline-none focus:border-tealacc" title="Lebar (piksel)" />
+            <span class="text-xs text-slate-500">×</span>
+            <input id="inputGridH" type="number" min="2" max="64" value="8" class="w-full px-2 py-1.5 rounded-lg bg-base border border-bordercol text-xs text-center focus:outline-none focus:border-tealacc" title="Tinggi (piksel)" />
+            <button id="btnApplyGridSize" class="px-2.5 py-1.5 rounded-lg bg-tealacc text-slate-950 text-xs font-semibold hover:bg-teal-400 transition shrink-0">Terapkan</button>
+          </div>
+        </div>
+
+        <hr class="border-bordercol" />
+
+        <!-- Utilitas Transformasi -->
+        <div>
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Transformasi & Tampilan</h2>
+          <div class="grid grid-cols-3 gap-1.5 mb-2.5">
+            <button id="btnFlipH" class="px-2 py-1.5 rounded-lg bg-base border border-bordercol text-[11px] font-medium hover:border-tealacc transition" title="Balik Horizontal">Balik H</button>
+            <button id="btnFlipV" class="px-2 py-1.5 rounded-lg bg-base border border-bordercol text-[11px] font-medium hover:border-tealacc transition" title="Balik Vertikal">Balik V</button>
+            <button id="btnRotate90" class="px-2 py-1.5 rounded-lg bg-base border border-bordercol text-[11px] font-medium hover:border-tealacc transition" title="Putar 90° Searah Jarum Jam">Putar 90°</button>
+          </div>
+          <div class="space-y-1.5 text-xs">
+            <label class="flex items-center justify-between bg-base px-3 py-1.5 rounded-lg border border-bordercol cursor-pointer">
+              <span class="text-slate-300">Tampilkan Garis Grid</span>
+              <input id="chkShowGrid" type="checkbox" checked class="w-4 h-4 accent-tealacc rounded" />
+            </label>
+            <label class="flex items-center justify-between bg-base px-3 py-1.5 rounded-lg border border-bordercol cursor-pointer">
+              <span class="text-slate-300">Latar Transparan</span>
+              <input id="chkChecker" type="checkbox" checked class="w-4 h-4 accent-tealacc rounded" />
+            </label>
+            <label class="flex items-center justify-between bg-base px-3 py-1.5 rounded-lg border border-bordercol cursor-pointer">
+              <span class="text-slate-300">Gabung Piksel SVG (Merge)</span>
+              <input id="chkMergeSVG" type="checkbox" checked class="w-4 h-4 accent-tealacc rounded" />
+            </label>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Tengah: Area Kanvas Pixel Art -->
+      <div class="bg-panel border border-bordercol rounded-2xl p-4 flex flex-col items-center justify-center min-h-[420px] sm:min-h-[540px]">
+        <div class="w-full flex items-center justify-between mb-3 text-xs text-slate-400">
+          <div class="flex items-center gap-2">
+            <span id="lblCanvasInfo" class="px-2 py-0.5 rounded-md bg-base border border-bordercol font-mono text-slate-200">8 × 8</span>
+            <span id="lblCursorPos" class="font-mono">X: -, Y: -</span>
+          </div>
+          <span id="lblActiveTool" class="text-tealacc font-medium">Alat: Pen / Dot</span>
+        </div>
+
+        <div id="pixelCanvasWrap" class="w-full flex items-center justify-center p-2 sm:p-4 rounded-xl bg-base border border-bordercol overflow-auto">
+          <canvas id="pixelCanvas" class="rounded-lg shadow-2xl cursor-crosshair checkerboard"></canvas>
+        </div>
+
+        <div class="w-full flex flex-wrap items-center justify-between gap-2 mt-3 text-[11px] text-slate-400">
+          <span>Tip: Gunakan <kbd class="px-1.5 py-0.5 rounded bg-base border border-bordercol">Ctrl+Z</kbd> Undo, <kbd class="px-1.5 py-0.5 rounded bg-base border border-bordercol">Ctrl+Y</kbd> Redo.</span>
+          <button id="btnSampleArt" class="text-tealacc hover:underline font-medium">Muat Contoh Motif</button>
+        </div>
+      </div>
+
+      <!-- Sidebar Kanan: Warna & Pratinjau Pola Mini -->
+      <aside class="bg-panel border border-bordercol rounded-2xl p-3.5 space-y-4">
+        <!-- Kontrol Warna -->
+        <div>
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2.5">Warna Aktif</h2>
+          <div class="flex items-center gap-2 mb-2.5">
+            <input id="colorPicker" type="color" value="#14b8a6" class="w-11 h-11 rounded-xl border border-bordercol bg-base cursor-pointer p-0.5 shrink-0" />
+            <div class="flex-1 space-y-1">
+              <div class="flex items-center gap-1">
+                <input id="hexInput" type="text" value="#14B8A6" maxlength="7" class="w-full px-2.5 py-1.5 rounded-lg bg-base border border-bordercol text-xs font-mono uppercase focus:outline-none focus:border-tealacc" />
+                <button id="btnAddSwatch" title="Simpan ke Palet" class="px-2.5 py-1.5 rounded-lg bg-base border border-bordercol hover:border-tealacc text-xs font-semibold text-tealacc">+</button>
+              </div>
+              <p class="text-[10px] text-slate-400">Klik pipet untuk mengambil warna dari kanvas</p>
+            </div>
+          </div>
+
+          <h3 class="text-[11px] font-medium text-slate-400 mb-1.5">Palet Cepat</h3>
+          <div id="swatchGrid" class="grid grid-cols-6 gap-1.5"></div>
+        </div>
+
+        <hr class="border-bordercol" />
+
+        <!-- Pratinjau Mini Pattern -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Pratinjau Pola (3×3)</h2>
+            <button id="btnGoPattern" class="text-[11px] text-orangeacc hover:underline font-semibold">Buka Pattern Maker →</button>
+          </div>
+          <div class="w-full aspect-square rounded-xl border border-bordercol overflow-hidden checkerboard flex items-center justify-center">
+            <canvas id="miniPreviewCanvas" class="w-full h-full"></canvas>
+          </div>
+        </div>
+
+        <hr class="border-bordercol" />
+
+        <!-- Salin Kode SVG Tile -->
+        <div class="space-y-2">
+          <button id="btnCopyTileSVG" class="w-full py-2 rounded-xl bg-base border border-bordercol hover:border-tealacc text-xs font-semibold text-slate-200 transition flex items-center justify-center gap-1.5">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Salin Kode SVG Tile
+          </button>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ==================== MODE 2: PATTERN MAKER ==================== -->
+    <section id="viewPattern" class="hidden grid grid-cols-1 lg:grid-cols-[310px_1fr] gap-4 items-start">
+
+      <!-- Sidebar Kontrol Pattern -->
+      <aside class="bg-panel border border-bordercol rounded-2xl p-4 space-y-4">
+        <div>
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2.5">Ukuran Artboard</h2>
+          <select id="artboardPreset" class="w-full px-3 py-2 rounded-xl bg-base border border-bordercol text-xs focus:outline-none focus:border-tealacc mb-2">
+            <option value="800x600">800 × 600 (Standar)</option>
+            <option value="1000x1000" selected>1000 × 1000 (Persegi)</option>
+            <option value="1200x800">1200 × 800 (Lanskap)</option>
+            <option value="1920x1080">1920 × 1080 (Full HD)</option>
+            <option value="custom">Kustom...</option>
+          </select>
+          <div id="customArtboardWrap" class="hidden flex items-center gap-1.5">
+            <input id="artboardW" type="number" min="100" max="4000" value="1000" class="w-full px-2 py-1.5 rounded-lg bg-base border border-bordercol text-xs text-center" />
+            <span class="text-xs text-slate-500">×</span>
+            <input id="artboardH" type="number" min="100" max="4000" value="1000" class="w-full px-2 py-1.5 rounded-lg bg-base border border-bordercol text-xs text-center" />
+          </div>
+        </div>
+
+        <hr class="border-bordercol" />
+
+        <!-- Pengaturan Skala & Jarak -->
+        <div class="space-y-3">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Skala & Jarak</h2>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <label for="patScale" class="text-slate-300">Skala Tile</label>
+              <span id="valScale" class="font-mono text-tealacc">1.00×</span>
+            </div>
+            <input id="patScale" type="range" min="0.25" max="3" step="0.05" value="1" class="w-full" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <label for="patGapX" class="text-slate-300">Jarak X (Horizontal)</label>
+              <span id="valGapX" class="font-mono text-tealacc">0 px</span>
+            </div>
+            <input id="patGapX" type="range" min="-20" max="150" step="2" value="0" class="w-full" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <label for="patGapY" class="text-slate-300">Jarak Y (Vertikal)</label>
+              <span id="valGapY" class="font-mono text-tealacc">0 px</span>
+            </div>
+            <input id="patGapY" type="range" min="-20" max="150" step="2" value="0" class="w-full" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <label for="patOffset" class="text-slate-300">Offset Horizontal (Baris)</label>
+              <span id="valOffset" class="font-mono text-tealacc">0%</span>
+            </div>
+            <input id="patOffset" type="range" min="0" max="100" step="5" value="0" class="w-full" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <label for="patOffsetY" class="text-slate-300">Offset Vertikal (Kolom)</label>
+              <span id="valOffsetY" class="font-mono text-tealacc">0%</span>
+            </div>
+            <input id="patOffsetY" type="range" min="0" max="100" step="5" value="0" class="w-full" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <label for="patRotation" class="text-slate-300">Rotasi Pattern</label>
+              <span id="valPatRotation" class="font-mono text-tealacc">0°</span>
+            </div>
+            <input id="patRotation" type="range" min="0" max="360" step="1" value="0" class="w-full" />
+          </div>
+
+          <label class="flex items-center justify-between bg-base px-3 py-2 rounded-xl border border-tealacc/40 cursor-pointer">
+            <div>
+              <span class="text-xs font-semibold text-tealacc block">Auto Seamless</span>
+              <span class="text-[10px] text-slate-400">Sesuaikan jarak otomatis agar mulus</span>
+            </div>
+            <input id="chkAutoSeamless" type="checkbox" class="w-4 h-4 accent-tealacc rounded cursor-pointer" />
+          </label>
+        </div>
+
+        <hr class="border-bordercol" />
+
+        <!-- Latar Belakang Artboard -->
+        <div>
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Latar Belakang</h2>
+          <div class="flex items-center gap-2">
+            <input id="patBgColor" type="color" value="#0f172a" class="w-9 h-9 rounded-lg border border-bordercol bg-base p-0.5 cursor-pointer" />
+            <label class="flex-1 flex items-center justify-between bg-base px-3 py-2 rounded-lg border border-bordercol text-xs cursor-pointer">
+              <span class="text-slate-300">Transparan</span>
+              <input id="patBgTransparent" type="checkbox" class="w-4 h-4 accent-tealacc rounded" />
+            </label>
+          </div>
+        </div>
+
+        <hr class="border-bordercol" />
+
+        <!-- Randomisasi -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Randomisasi (Acak)</h2>
+            <button id="btnRandomizeSeed" class="px-2.5 py-1 rounded-lg bg-orangeacc/20 border border-orangeacc/40 text-orangeacc hover:bg-orangeacc hover:text-slate-950 text-[11px] font-semibold transition">
+              Acak Ulang
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-1.5 text-xs">
+            <label class="flex items-center gap-2 bg-base px-2.5 py-1.5 rounded-lg border border-bordercol cursor-pointer">
+              <input id="rndRotate" type="checkbox" class="w-3.5 h-3.5 accent-tealacc rounded" />
+              <span class="text-slate-300">Rotasi Acak</span>
+            </label>
+            <label class="flex items-center gap-2 bg-base px-2.5 py-1.5 rounded-lg border border-bordercol cursor-pointer">
+              <input id="rndFlip" type="checkbox" class="w-3.5 h-3.5 accent-tealacc rounded" />
+              <span class="text-slate-300">Flip Acak</span>
+            </label>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <label for="rndScaleVar" class="text-slate-300">Variasi Skala Acak</label>
+              <span id="valRndScale" class="font-mono text-orangeacc">0%</span>
+            </div>
+            <input id="rndScaleVar" type="range" min="0" max="60" step="5" value="0" class="w-full" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <label for="rndOpacityVar" class="text-slate-300">Variasi Opasitas Acak</label>
+              <span id="valRndOpacity" class="font-mono text-orangeacc">0%</span>
+            </div>
+            <input id="rndOpacityVar" type="range" min="0" max="70" step="5" value="0" class="w-full" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <label for="rndSkip" class="text-slate-300">Peluang Kosong (Skip)</label>
+              <span id="valRndSkip" class="font-mono text-orangeacc">0%</span>
+            </div>
+            <input id="rndSkip" type="range" min="0" max="80" step="5" value="0" class="w-full" />
+          </div>
+
+          <button id="btnResetRandom" class="w-full py-1.5 rounded-lg bg-base border border-bordercol hover:border-slate-500 text-[11px] text-slate-300 transition">
+            Reset Randomisasi
+          </button>
+        </div>
+
+        <hr class="border-bordercol" />
+
+        <!-- Salin Kode SVG Pattern -->
+        <button id="btnCopyPatternSVG" class="w-full py-2 rounded-xl bg-base border border-bordercol hover:border-orangeacc text-xs font-semibold text-slate-200 transition flex items-center justify-center gap-1.5">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          Salin Kode SVG Pattern
+        </button>
+      </aside>
+
+      <!-- Pratinjau Pattern Artboard -->
+      <div class="bg-panel border border-bordercol rounded-2xl p-4 flex flex-col min-h-[540px]">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3 text-xs text-slate-400">
+          <div class="flex items-center gap-2">
+            <span id="lblPatternInfo" class="px-2 py-0.5 rounded-md bg-base border border-bordercol font-mono text-slate-200">1000 × 1000 px</span>
+            <span id="lblSeedInfo" class="font-mono">Seed: 1234</span>
+          </div>
+          <span class="text-slate-400">Output vektor tajam & kompatibel dengan Inkscape / Illustrator</span>
+        </div>
+
+        <div class="flex-1 w-full rounded-xl bg-base border border-bordercol p-3 sm:p-5 flex items-center justify-center overflow-auto checkerboard">
+          <div id="patternPreviewContainer" class="max-w-full shadow-2xl rounded-lg overflow-hidden border border-slate-700/60"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast Notifikasi -->
+  <div id="toast" class="fixed bottom-4 right-4 z-50 px-4 py-2.5 rounded-xl bg-panel border border-tealacc/50 text-sm font-medium text-white shadow-2xl transform translate-y-16 opacity-0 transition-all duration-300 pointer-events-none flex items-center gap-2">
+    <span class="w-2 h-2 rounded-full bg-tealacc"></span>
+    <span id="toastMsg">Siap digunakan</span>
+  </div>
+
+  <script>
+    (() => {
+      // ==================== STATE UTAMA ====================
+      const state = {
+        gridW: 8,
+        gridH: 8,
+        pixels: [], // array 2D [y][x] berisi hex string atau null
+        tool: 'pen',
+        color: '#14B8A6',
+        fillShape: false,
+        shapeSides: 5,
+        mirrorX: false,
+        mirrorY: false,
+        showGrid: true,
+        showChecker: true,
+        mergeSVG: true,
+        activeTab: 'editor',
+        history: [],
+        historyIndex: -1,
+        swatches: [
+          '#14B8A6', '#0D9488', '#F97316', '#EA580C', '#FACC15', '#EF4444',
+          '#3B82F6', '#8B5CF6', '#EC4899', '#FFFFFF', '#94A3B8', '#0F172A'
+        ],
+        // Interaksi gambar
+        isDrawing: false,
+        startX: 0,
+        startY: 0,
+        currX: 0,
+        currY: 0,
+        // State Bezier 3 titik (p0 -> p2 -> kontrol p1)
+        bezierStep: 0, // 0: idle, 1: dragging end, 2: moving control point
+        bzP0: null,
+        bzP1: null,
+        bzP2: null,
+        // Pattern settings
+        pattern: {
+          artW: 1000,
+          artH: 1000,
+          scale: 1,
+          gapX: 0,
+          gapY: 0,
+          offsetPct: 0,
+          offsetYPct: 0,
+          rotation: 0,
+          autoSeamless: false,
+          bgColor: '#0f172a',
+          bgTransparent: false,
+          seed: 1234,
+          rndRotate: false,
+          rndFlip: false,
+          rndScaleVar: 0,
+          rndOpacityVar: 0,
+          rndSkip: 0,
+        }
+      };
+
+      // ==================== ELEMENT DOM ====================
+      const pixelCanvas = document.getElementById('pixelCanvas');
+      const ctx = pixelCanvas.getContext('2d');
+      const miniCanvas = document.getElementById('miniPreviewCanvas');
+      const miniCtx = miniCanvas.getContext('2d');
+      const patternContainer = document.getElementById('patternPreviewContainer');
+      const toastEl = document.getElementById('toast');
+      const toastMsg = document.getElementById('toastMsg');
+
+      // ==================== UTILITAS UMUM ====================
+      let toastTimer = null;
+      function showToast(msg) {
+        toastMsg.textContent = msg;
+        toastEl.classList.remove('translate-y-16', 'opacity-0');
+        toastEl.classList.add('translate-y-0', 'opacity-100');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.add('translate-y-16', 'opacity-0');
+          toastEl.classList.remove('translate-y-0', 'opacity-100');
+        }, 2200);
+      }
+
+      function createEmptyGrid(w, h) {
+        return Array.from({ length: h }, () => Array(w).fill(null));
+      }
+
+      function cloneGrid(grid) {
+        return grid.map(row => row.slice());
+      }
+
+      function pushHistory() {
+        // Potong branch redo jika ada
+        if (state.historyIndex < state.history.length - 1) {
+          state.history = state.history.slice(0, state.historyIndex + 1);
+        }
+        state.history.push(cloneGrid(state.pixels));
+        if (state.history.length > 50) {
+          state.history.shift();
+        } else {
+          state.historyIndex++;
+        }
+        updateUndoRedoButtons();
+      }
+
+      function updateUndoRedoButtons() {
+        document.getElementById('btnUndo').disabled = state.historyIndex <= 0;
+        document.getElementById('btnRedo').disabled = state.historyIndex >= state.history.length - 1;
+      }
+
+      function undo() {
+        if (state.historyIndex > 0) {
+          state.historyIndex--;
+          state.pixels = cloneGrid(state.history[state.historyIndex]);
+          state.gridH = state.pixels.length;
+          state.gridW = state.pixels[0].length;
+          syncGridInputs();
+          renderAll();
+          updateUndoRedoButtons();
+        }
+      }
+
+      function redo() {
+        if (state.historyIndex < state.history.length - 1) {
+          state.historyIndex++;
+          state.pixels = cloneGrid(state.history[state.historyIndex]);
+          state.gridH = state.pixels.length;
+          state.gridW = state.pixels[0].length;
+          syncGridInputs();
+          renderAll();
+          updateUndoRedoButtons();
+        }
+      }
+
+      function syncGridInputs() {
+        document.getElementById('inputGridW').value = state.gridW;
+        document.getElementById('inputGridH').value = state.gridH;
+        document.getElementById('lblCanvasInfo').textContent = `${state.gridW} × ${state.gridH}`;
+        document.querySelectorAll('.size-preset').forEach(btn => {
+          const s = Number(btn.dataset.size);
+          if (state.gridW === s && state.gridH === s) {
+            btn.classList.add('border-tealacc', 'text-tealacc', 'bg-tealacc/10');
+          } else {
+            btn.classList.remove('border-tealacc', 'text-tealacc', 'bg-tealacc/10');
+          }
+        });
+      }
+
+      // PRNG deterministik (Mulberry32) untuk seed pattern
+      function mulberry32(a) {
+        return function () {
+          let t = (a += 0x6d2b79f5);
+          t = Math.imul(t ^ (t >>> 15), t | 1);
+          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      // ==================== ALGORITMA RASTERISASI ====================
+      function getLinePoints(x0, y0, x1, y1) {
+        const pts = [];
+        let dx = Math.abs(x1 - x0);
+        let dy = Math.abs(y1 - y0);
+        let sx = x0 < x1 ? 1 : -1;
+        let sy = y0 < y1 ? 1 : -1;
+        let err = dx - dy;
+        while (true) {
+          pts.push([x0, y0]);
+          if (x0 === x1 && y0 === y1) break;
+          const e2 = 2 * err;
+          if (e2 > -dy) { err -= dy; x0 += sx; }
+          if (e2 < dx) { err += dx; y0 += sy; }
+        }
+        return pts;
+      }
+
+      function getRectPoints(x0, y0, x1, y1, filled) {
+        const pts = [];
+        const minX = Math.min(x0, x1);
+        const maxX = Math.max(x0, x1);
+        const minY = Math.min(y0, y1);
+        const maxY = Math.max(y0, y1);
+        for (let y = minY; y <= maxY; y++) {
+          for (let x = minX; x <= maxX; x++) {
+            if (filled || x === minX || x === maxX || y === minY || y === maxY) {
+              pts.push([x, y]);
+            }
+          }
+        }
+        return pts;
+      }
+
+      function getCirclePoints(x0, y0, x1, y1, filled) {
+        const pts = [];
+        const seen = new Set();
+        const add = (x, y) => {
+          const k = `${x},${y}`;
+          if (!seen.has(k)) { seen.add(k); pts.push([x, y]); }
+        };
+        const minX = Math.min(x0, x1);
+        const maxX = Math.max(x0, x1);
+        const minY = Math.min(y0, y1);
+        const maxY = Math.max(y0, y1);
+        const cx = (minX + maxX) / 2;
+        const cy = (minY + maxY) / 2;
+        const rx = (maxX - minX) / 2;
+        const ry = (maxY - minY) / 2;
+
+        if (rx === 0 && ry === 0) return [[minX, minY]];
+
+        if (filled) {
+          for (let y = minY; y <= maxY; y++) {
+            for (let x = minX; x <= maxX; x++) {
+              const nx = rx === 0 ? 0 : (x - cx) / (rx + 0.35);
+              const ny = ry === 0 ? 0 : (y - cy) / (ry + 0.35);
+              if (nx * nx + ny * ny <= 1) add(x, y);
+            }
+          }
+        } else {
+          const steps = Math.max(24, Math.ceil((rx + ry) * 8));
+          for (let i = 0; i <= steps; i++) {
+            const t = (i / steps) * Math.PI * 2;
+            const x = Math.round(cx + Math.cos(t) * rx);
+            const y = Math.round(cy + Math.sin(t) * ry);
+            add(x, y);
+          }
+        }
+        return pts;
+      }
+
+      function getQuadraticBezierPoints(p0, p1, p2) {
+        const pts = [];
+        const seen = new Set();
+        const steps = 60;
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          const u = 1 - t;
+          const x = Math.round(u * u * p0.x + 2 * u * t * p1.x + t * t * p2.x);
+          const y = Math.round(u * u * p0.y + 2 * u * t * p1.y + t * t * p2.y);
+          const k = `${x},${y}`;
+          if (!seen.has(k)) { seen.add(k); pts.push([x, y]); }
+        }
+        return pts;
+      }
+
+      function pointInPolygon(x, y, poly) {
+        let inside = false;
+        for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+          const xi = poly[i].x, yi = poly[i].y;
+          const xj = poly[j].x, yj = poly[j].y;
+          const intersect = ((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / ((yj - yi) || 1e-6) + xi);
+          if (intersect) inside = !inside;
+        }
+        return inside;
+      }
+
+      function getPolygonPoints(x0, y0, x1, y1, sides, filled, isStar = false) {
+        const minX = Math.min(x0, x1), maxX = Math.max(x0, x1);
+        const minY = Math.min(y0, y1), maxY = Math.max(y0, y1);
+        const cx = (minX + maxX) / 2;
+        const cy = (minY + maxY) / 2;
+        const rx = Math.max(0.5, (maxX - minX) / 2);
+        const ry = Math.max(0.5, (maxY - minY) / 2);
+        const n = Math.max(3, Math.min(12, Number(sides) || 5));
+        const verts = [];
+        const total = isStar ? n * 2 : n;
+        for (let i = 0; i < total; i++) {
+          const angle = -Math.PI / 2 + (i * Math.PI * 2) / total;
+          const rScale = isStar && i % 2 === 1 ? 0.45 : 1;
+          verts.push({
+            x: cx + Math.cos(angle) * rx * rScale,
+            y: cy + Math.sin(angle) * ry * rScale
+          });
+        }
+        const pts = [];
+        const seen = new Set();
+        const add = (px, py) => {
+          const k = `${px},${py}`;
+          if (!seen.has(k)) { seen.add(k); pts.push([px, py]); }
+        };
+        if (filled) {
+          for (let y = minY; y <= maxY; y++) {
+            for (let x = minX; x <= maxX; x++) {
+              if (pointInPolygon(x, y, verts)) add(x, y);
+            }
+          }
+        }
+        for (let i = 0; i < verts.length; i++) {
+          const a = verts[i];
+          const b = verts[(i + 1) % verts.length];
+          getLinePoints(Math.round(a.x), Math.round(a.y), Math.round(b.x), Math.round(b.y))
+            .forEach(([px, py]) => add(px, py));
+        }
+        return pts;
+      }
+
+      function floodFill(startX, startY, newColor) {
+        const target = state.pixels[startY][startX];
+        if (target === newColor) return false;
+        const stack = [[startX, startY]];
+        while (stack.length) {
+          const [x, y] = stack.pop();
+          if (x < 0 || y < 0 || x >= state.gridW || y >= state.gridH) continue;
+          if (state.pixels[y][x] !== target) continue;
+          state.pixels[y][x] = newColor;
+          stack.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+        }
+        return true;
+      }
+
+      function setPixelSafe(x, y, val) {
+        const coords = [[x, y]];
+        if (state.mirrorX) coords.push([state.gridW - 1 - x, y]);
+        if (state.mirrorY) coords.push([x, state.gridH - 1 - y]);
+        if (state.mirrorX && state.mirrorY) coords.push([state.gridW - 1 - x, state.gridH - 1 - y]);
+        coords.forEach(([px, py]) => {
+          if (px >= 0 && py >= 0 && px < state.gridW && py < state.gridH) {
+            state.pixels[py][px] = val;
+          }
+        });
+      }
+
+      // ==================== RENDERING KANVAS ====================
+      function getCanvasDisplaySize() {
+        const wrap = document.getElementById('pixelCanvasWrap');
+        const availW = Math.max(240, wrap.clientWidth - 28);
+        const maxH = Math.min(window.innerHeight * 0.62, 520);
+        const maxSide = Math.min(availW, maxH);
+        const cell = Math.max(4, Math.floor(Math.min(maxSide / state.gridW, maxSide / state.gridH)));
+        return {
+          cell,
+          width: cell * state.gridW,
+          height: cell * state.gridH
+        };
+      }
+
+      function renderPixelCanvas() {
+        const { cell, width, height } = getCanvasDisplaySize();
+        pixelCanvas.width = width;
+        pixelCanvas.height = height;
+        pixelCanvas.classList.toggle('checkerboard', state.showChecker);
+
+        ctx.clearRect(0, 0, width, height);
+        if (!state.showChecker) {
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(0, 0, width, height);
+        }
+
+        // Gambar piksel utama
+        for (let y = 0; y < state.gridH; y++) {
+          const row = state.pixels[y];
+          if (!row) continue;
+          for (let x = 0; x < state.gridW; x++) {
+            const col = row[x];
+            if (col) {
+              ctx.fillStyle = col;
+              ctx.fillRect(x * cell, y * cell, cell, cell);
+            }
+          }
+        }
+
+        // Pratinjau interaktif alat bentuk
+        if (state.isDrawing && ['line', 'rect', 'circle', 'polygon', 'star'].includes(state.tool)) {
+          let previewPts = [];
+          if (state.tool === 'line') previewPts = getLinePoints(state.startX, state.startY, state.currX, state.currY);
+          if (state.tool === 'rect') previewPts = getRectPoints(state.startX, state.startY, state.currX, state.currY, state.fillShape);
+          if (state.tool === 'circle') previewPts = getCirclePoints(state.startX, state.startY, state.currX, state.currY, state.fillShape);
+          if (state.tool === 'polygon') previewPts = getPolygonPoints(state.startX, state.startY, state.currX, state.currY, state.shapeSides, state.fillShape, false);
+          if (state.tool === 'star') previewPts = getPolygonPoints(state.startX, state.startY, state.currX, state.currY, state.shapeSides, state.fillShape, true);
+
+          ctx.fillStyle = state.color;
+          ctx.globalAlpha = 0.75;
+          previewPts.forEach(([x, y]) => {
+            const coords = [[x, y]];
+            if (state.mirrorX) coords.push([state.gridW - 1 - x, y]);
+            if (state.mirrorY) coords.push([x, state.gridH - 1 - y]);
+            if (state.mirrorX && state.mirrorY) coords.push([state.gridW - 1 - x, state.gridH - 1 - y]);
+            coords.forEach(([px, py]) => {
+              if (px >= 0 && py >= 0 && px < state.gridW && py < state.gridH) {
+                ctx.fillRect(px * cell, py * cell, cell, cell);
+              }
+            });
+          });
+          ctx.globalAlpha = 1;
+        }
+
+        // Pratinjau Kurva Bezier
+        if (state.tool === 'bezier' && state.bezierStep > 0 && state.bzP0 && state.bzP2) {
+          const ctrl = state.bezierStep === 2 && state.bzP1
+            ? state.bzP1
+            : { x: Math.round((state.bzP0.x + state.bzP2.x) / 2), y: Math.round((state.bzP0.y + state.bzP2.y) / 2) };
+
+          const pts = getQuadraticBezierPoints(state.bzP0, ctrl, state.bzP2);
+          ctx.fillStyle = state.color;
+          ctx.globalAlpha = 0.8;
+          pts.forEach(([x, y]) => {
+            if (x >= 0 && y >= 0 && x < state.gridW && y < state.gridH) {
+              ctx.fillRect(x * cell, y * cell, cell, cell);
+            }
+          });
+          ctx.globalAlpha = 1;
+
+          // Garis bantu kontrol
+          ctx.strokeStyle = '#f97316';
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.moveTo((state.bzP0.x + 0.5) * cell, (state.bzP0.y + 0.5) * cell);
+          ctx.lineTo((ctrl.x + 0.5) * cell, (ctrl.y + 0.5) * cell);
+          ctx.lineTo((state.bzP2.x + 0.5) * cell, (state.bzP2.y + 0.5) * cell);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Titik kontrol
+          const drawDot = (p, color) => {
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.arc((p.x + 0.5) * cell, (p.y + 0.5) * cell, Math.max(4, cell * 0.25), 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+          };
+          drawDot(state.bzP0, '#14b8a6');
+          drawDot(state.bzP2, '#14b8a6');
+          drawDot(ctrl, '#f97316');
+        }
+
+        // Garis grid
+        if (state.showGrid && cell >= 6) {
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.18)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          for (let x = 0; x <= state.gridW; x++) {
+            const px = x * cell + 0.5;
+            ctx.moveTo(px, 0);
+            ctx.lineTo(px, height);
+          }
+          for (let y = 0; y <= state.gridH; y++) {
+            const py = y * cell + 0.5;
+            ctx.moveTo(0, py);
+            ctx.lineTo(width, py);
+          }
+          ctx.stroke();
+        }
+      }
+
+      function renderMiniPreview() {
+        const size = 240;
+        miniCanvas.width = size;
+        miniCanvas.height = size;
+        miniCtx.clearRect(0, 0, size, size);
+
+        const tileW = size / 3;
+        const tileH = size / 3;
+        const pw = tileW / state.gridW;
+        const ph = tileH / state.gridH;
+
+        for (let ty = 0; ty < 3; ty++) {
+          for (let tx = 0; tx < 3; tx++) {
+            for (let y = 0; y < state.gridH; y++) {
+              for (let x = 0; x < state.gridW; x++) {
+                const col = state.pixels[y][x];
+                if (col) {
+                  miniCtx.fillStyle = col;
+                  miniCtx.fillRect(tx * tileW + x * pw, ty * tileH + y * ph, Math.ceil(pw), Math.ceil(ph));
+                }
+              }
+            }
+          }
+        }
+      }
+
+      // ==================== GENERATOR SVG ====================
+      function getTileRectsSVG(merge) {
+        const rects = [];
+        if (merge) {
+          // Gabung piksel horizontal yang bersebelahan dan berwarna sama
+          for (let y = 0; y < state.gridH; y++) {
+            let x = 0;
+            while (x < state.gridW) {
+              const col = state.pixels[y][x];
+              if (!col) { x++; continue; }
+              let run = 1;
+              while (x + run < state.gridW && state.pixels[y][x + run] === col) run++;
+              rects.push(`<rect x="${x}" y="${y}" width="${run}" height="1" fill="${col}"/>`);
+              x += run;
+            }
+          }
+        } else {
+          for (let y = 0; y < state.gridH; y++) {
+            for (let x = 0; x < state.gridW; x++) {
+              const col = state.pixels[y][x];
+              if (col) {
+                rects.push(`<rect x="${x}" y="${y}" width="1" height="1" fill="${col}"/>`);
+              }
+            }
+          }
+        }
+        return rects.join('\n    ');
+      }
+
+      function generateTileSVG() {
+        const scale = 20;
+        const w = state.gridW * scale;
+        const h = state.gridH * scale;
+        const body = getTileRectsSVG(state.mergeSVG);
+        return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${state.gridW} ${state.gridH}" width="${w}" height="${h}" shape-rendering="crispEdges">
+  <!-- Dibuat dengan PixPat (Pixel Pattern) -->
+  <g id="pixel-art">
+    ${body}
+  </g>
+</svg>`;
+      }
+
+      function generatePatternSVG(forPreview = false) {
+        const p = state.pattern;
+        const rand = mulberry32(p.seed);
+        const baseUnit = 8; // px per piksel pada skala 1x
+        const tileW = state.gridW * baseUnit * p.scale;
+        const tileH = state.gridH * baseUnit * p.scale;
+        let stepX = Math.max(4, tileW + p.gapX);
+        let stepY = Math.max(4, tileH + p.gapY);
+        if (p.autoSeamless) {
+          const cols = Math.max(1, Math.round(p.artW / stepX));
+          const rows = Math.max(1, Math.round(p.artH / stepY));
+          stepX = p.artW / cols;
+          stepY = p.artH / rows;
+        }
+        const body = getTileRectsSVG(state.mergeSVG);
+
+        const bgRect = p.bgTransparent
+          ? ''
+          : `<rect width="${p.artW}" height="${p.artH}" fill="${p.bgColor}"/>`;
+
+        // Bangun semua tile sebagai grup <g> berisi <rect> vektor murni
+        // (tanpa <pattern> atau <use> agar 100% terbaca sebagai vektor di semua editor)
+        const diag = Math.hypot(p.artW, p.artH);
+        const pad = p.rotation !== 0 ? Math.ceil((diag - Math.min(p.artW, p.artH)) / 2) : 0;
+        const startX = -pad - stepX;
+        const endX = p.artW + pad + stepX;
+        const startY = -pad - stepY;
+        const endY = p.artH + pad + stepY;
+
+        const startCol = Math.floor(startX / stepX);
+        const endCol = Math.ceil(endX / stepX);
+        const startRow = Math.floor(startY / stepY);
+        const endRow = Math.ceil(endY / stepY);
+        const groups = [];
+
+        for (let r = startRow; r <= endRow; r++) {
+          const rowOffset = (Math.abs(r) % 2 !== 0 ? (p.offsetPct / 100) * stepX : 0);
+          for (let c = startCol; c <= endCol; c++) {
+            const colOffset = (Math.abs(c) % 2 !== 0 ? (p.offsetYPct / 100) * stepY : 0);
+            // Skip acak
+            if (p.rndSkip > 0 && rand() * 100 < p.rndSkip) continue;
+
+            const cx = c * stepX + rowOffset + tileW / 2;
+            const cy = r * stepY + colOffset + tileH / 2;
+
+            let rot = 0;
+            if (p.rndRotate) {
+              rot = Math.floor(rand() * 4) * 90;
+            }
+            let sx = 1, sy = 1;
+            if (p.rndFlip) {
+              if (rand() > 0.5) sx = -1;
+              if (rand() > 0.5) sy = -1;
+            }
+            let sc = 1;
+            if (p.rndScaleVar > 0) {
+              const delta = (rand() * 2 - 1) * (p.rndScaleVar / 100);
+              sc = Math.max(0.2, 1 + delta);
+            }
+            let op = 1;
+            if (p.rndOpacityVar > 0) {
+              op = Math.max(0.15, 1 - rand() * (p.rndOpacityVar / 100));
+            }
+
+            const localScaleX = (tileW / state.gridW) * sc * sx;
+            const localScaleY = (tileH / state.gridH) * sc * sy;
+            const tf = `translate(${cx.toFixed(2)}, ${cy.toFixed(2)}) rotate(${rot}) scale(${localScaleX.toFixed(3)}, ${localScaleY.toFixed(3)}) translate(${-state.gridW / 2}, ${-state.gridH / 2})`;
+            const opAttr = op < 0.999 ? ` opacity="${op.toFixed(2)}"` : '';
+            groups.push(`    <g transform="${tf}"${opAttr}>\n      ${body}\n    </g>`);
+          }
+        }
+
+        const rotAttr = p.rotation !== 0
+          ? ` transform="rotate(${p.rotation} ${(p.artW / 2).toFixed(2)} ${(p.artH / 2).toFixed(2)})"`
+          : '';
+
+        const innerContent = `
+  <defs>
+    <clipPath id="artboard-clip">
+      <rect width="${p.artW}" height="${p.artH}"/>
+    </clipPath>
+  </defs>
+  ${bgRect}
+  <g id="pattern-layer" clip-path="url(#artboard-clip)" shape-rendering="crispEdges">
+    <g${rotAttr}>
+${groups.join('\n')}
+    </g>
+  </g>`;
+
+        const sizeAttr = forPreview
+          ? `style="width:100%;max-width:680px;height:auto;display:block;"`
+          : `width="${p.artW}" height="${p.artH}"`;
+
+        return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${p.artW} ${p.artH}" ${sizeAttr} shape-rendering="crispEdges">
+  <!-- Dibuat dengan PixPat (Pixel Pattern) | Seed: ${p.seed} | 100% Pure Vector -->${innerContent}
+</svg>`;
+      }
+
+      function renderPatternPreview() {
+        patternContainer.innerHTML = generatePatternSVG(true);
+        document.getElementById('lblPatternInfo').textContent = `${state.pattern.artW} × ${state.pattern.artH} px`;
+        document.getElementById('lblSeedInfo').textContent = `Seed: ${state.pattern.seed}`;
+      }
+
+      function renderAll() {
+        renderPixelCanvas();
+        renderMiniPreview();
+        if (state.activeTab === 'pattern') {
+          renderPatternPreview();
+        }
+      }
+
+      // ==================== INTERAKSI KANVAS ====================
+      function getGridCoordFromEvent(e) {
+        const rect = pixelCanvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        const x = Math.floor(((clientX - rect.left) / rect.width) * state.gridW);
+        const y = Math.floor(((clientY - rect.top) / rect.height) * state.gridH);
+        return {
+          x: Math.max(0, Math.min(state.gridW - 1, x)),
+          y: Math.max(0, Math.min(state.gridH - 1, y))
+        };
+      }
+
+      function handlePointerDown(e) {
+        e.preventDefault();
+        const { x, y } = getGridCoordFromEvent(e);
+        state.startX = x;
+        state.startY = y;
+        state.currX = x;
+        state.currY = y;
+
+        if (state.tool === 'eyedropper') {
+          const picked = state.pixels[y][x];
+          if (picked) {
+            setColor(picked);
+            showToast(`Warna diambil: ${picked}`);
+          } else {
+            showToast('Piksel transparan');
+          }
+          return;
+        }
+
+        if (state.tool === 'bucket') {
+          if (floodFill(x, y, state.color)) {
+            pushHistory();
+            renderAll();
+          }
+          return;
+        }
+
+        if (state.tool === 'bezier') {
+          if (state.bezierStep === 0) {
+            state.bzP0 = { x, y };
+            state.bzP2 = { x, y };
+            state.bezierStep = 1;
+            renderPixelCanvas();
+          } else if (state.bezierStep === 2) {
+            // Komit kurva bezier
+            const pts = getQuadraticBezierPoints(state.bzP0, state.bzP1, state.bzP2);
+            pts.forEach(([px, py]) => setPixelSafe(px, py, state.color));
+            state.bezierStep = 0;
+            state.bzP0 = state.bzP1 = state.bzP2 = null;
+            pushHistory();
+            renderAll();
+          }
+          return;
+        }
+
+        state.isDrawing = true;
+        if (state.tool === 'pen') {
+          setPixelSafe(x, y, state.color);
+          renderAll();
+        } else if (state.tool === 'eraser') {
+          setPixelSafe(x, y, null);
+          renderAll();
+        }
+      }
+
+      function handlePointerMove(e) {
+        const { x, y } = getGridCoordFromEvent(e);
+        document.getElementById('lblCursorPos').textContent = `X: ${x + 1}, Y: ${y + 1}`;
+        state.currX = x;
+        state.currY = y;
+
+        if (state.tool === 'bezier') {
+          if (state.bezierStep === 1) {
+            state.bzP2 = { x, y };
+            renderPixelCanvas();
+          } else if (state.bezierStep === 2) {
+            state.bzP1 = { x, y };
+            renderPixelCanvas();
+          }
+          return;
+        }
+
+        if (!state.isDrawing) return;
+
+        if (state.tool === 'pen') {
+          setPixelSafe(x, y, state.color);
+          renderPixelCanvas();
+          renderMiniPreview();
+        } else if (state.tool === 'eraser') {
+          setPixelSafe(x, y, null);
+          renderPixelCanvas();
+          renderMiniPreview();
+        } else if (['line', 'rect', 'circle', 'polygon', 'star'].includes(state.tool)) {
+          renderPixelCanvas();
+        }
+      }
+
+      function handlePointerUp() {
+        if (state.tool === 'bezier' && state.bezierStep === 1) {
+          state.bzP1 = {
+            x: Math.round((state.bzP0.x + state.bzP2.x) / 2),
+            y: Math.round((state.bzP0.y + state.bzP2.y) / 2)
+          };
+          state.bezierStep = 2;
+          renderPixelCanvas();
+          return;
+        }
+
+        if (!state.isDrawing) return;
+        state.isDrawing = false;
+
+        if (state.tool === 'line') {
+          getLinePoints(state.startX, state.startY, state.currX, state.currY)
+            .forEach(([px, py]) => setPixelSafe(px, py, state.color));
+        } else if (state.tool === 'rect') {
+          getRectPoints(state.startX, state.startY, state.currX, state.currY, state.fillShape)
+            .forEach(([px, py]) => setPixelSafe(px, py, state.color));
+        } else if (state.tool === 'circle') {
+          getCirclePoints(state.startX, state.startY, state.currX, state.currY, state.fillShape)
+            .forEach(([px, py]) => setPixelSafe(px, py, state.color));
+        } else if (state.tool === 'polygon') {
+          getPolygonPoints(state.startX, state.startY, state.currX, state.currY, state.shapeSides, state.fillShape, false)
+            .forEach(([px, py]) => setPixelSafe(px, py, state.color));
+        } else if (state.tool === 'star') {
+          getPolygonPoints(state.startX, state.startY, state.currX, state.currY, state.shapeSides, state.fillShape, true)
+            .forEach(([px, py]) => setPixelSafe(px, py, state.color));
+        }
+
+        pushHistory();
+        renderAll();
+      }
+
+      pixelCanvas.addEventListener('mousedown', handlePointerDown);
+      window.addEventListener('mousemove', (e) => {
+        if (e.target === pixelCanvas || state.isDrawing || state.bezierStep > 0) {
+          handlePointerMove(e);
+        }
+      });
+      window.addEventListener('mouseup', handlePointerUp);
+
+      pixelCanvas.addEventListener('touchstart', handlePointerDown, { passive: false });
+      pixelCanvas.addEventListener('touchmove', (e) => {
+        e.preventDefault();
+        handlePointerMove(e);
+      }, { passive: false });
+      pixelCanvas.addEventListener('touchend', handlePointerUp);
+
+      // ==================== WARNA & PALET ====================
+      function setColor(hex) {
+        if (!/^#[0-9A-Fa-f]{6}$/.test(hex)) return;
+        state.color = hex.toUpperCase();
+        document.getElementById('colorPicker').value = state.color;
+        document.getElementById('hexInput').value = state.color;
+      }
+
+      function renderSwatches() {
+        const grid = document.getElementById('swatchGrid');
+        grid.innerHTML = '';
+        state.swatches.forEach(hex => {
+          const btn = document.createElement('button');
+          btn.className = 'w-full aspect-square rounded-lg border border-slate-600/70 hover:scale-110 transition shadow-sm';
+          btn.style.backgroundColor = hex;
+          btn.title = hex;
+          btn.addEventListener('click', () => {
+            setColor(hex);
+            if (state.tool === 'eraser') selectTool('pen');
+          });
+          grid.appendChild(btn);
+        });
+      }
+
+      document.getElementById('colorPicker').addEventListener('input', (e) => setColor(e.target.value));
+      document.getElementById('hexInput').addEventListener('change', (e) => {
+        let v = e.target.value.trim();
+        if (!v.startsWith('#')) v = '#' + v;
+        if (/^#[0-9A-Fa-f]{6}$/.test(v)) setColor(v);
+        else e.target.value = state.color;
+      });
+      document.getElementById('btnAddSwatch').addEventListener('click', () => {
+        if (!state.swatches.includes(state.color)) {
+          state.swatches.unshift(state.color);
+          if (state.swatches.length > 18) state.swatches.pop();
+          renderSwatches();
+          showToast(`Warna ${state.color} ditambahkan ke palet`);
+        }
+      });
+
+      // ==================== ALAT & TAB ====================
+      const toolLabels = {
+        pen: 'Pen / Dot',
+        eraser: 'Penghapus',
+        line: 'Garis',
+        rect: 'Kotak',
+        circle: 'Lingkaran',
+        bezier: 'Kurva Bézier',
+        bucket: 'Bucket (Fill)',
+        eyedropper: 'Pipet Warna',
+        polygon: 'Polygon',
+        star: 'Star (Bintang)'
+      };
+
+      function selectTool(t) {
+        state.tool = t;
+        state.bezierStep = 0;
+        state.bzP0 = state.bzP1 = state.bzP2 = null;
+        document.getElementById('lblActiveTool').textContent = `Alat: ${toolLabels[t]}`;
+        document.getElementById('bezierHint').classList.toggle('hidden', t !== 'bezier');
+        document.querySelectorAll('.tool-btn').forEach(btn => {
+          if (btn.dataset.tool === t) {
+            btn.className = 'tool-btn flex items-center gap-2 px-2.5 py-2 rounded-xl border text-xs font-semibold transition bg-tealacc text-slate-950 border-tealacc shadow-sm';
+          } else {
+            btn.className = 'tool-btn flex items-center gap-2 px-2.5 py-2 rounded-xl border text-xs font-medium transition bg-base text-slate-300 border-bordercol hover:border-slate-500 hover:text-white';
+          }
+        });
+        renderPixelCanvas();
+      }
+
+      document.querySelectorAll('.tool-btn').forEach(btn => {
+        btn.addEventListener('click', () => selectTool(btn.dataset.tool));
+      });
+      document.getElementById('btnCancelBezier').addEventListener('click', () => {
+        state.bezierStep = 0;
+        state.bzP0 = state.bzP1 = state.bzP2 = null;
+        renderPixelCanvas();
+      });
+      document.getElementById('chkFillShape').addEventListener('change', (e) => {
+        state.fillShape = e.target.checked;
+      });
+      document.getElementById('inputShapeSides').addEventListener('change', (e) => {
+        state.shapeSides = Math.max(3, Math.min(12, Number(e.target.value) || 5));
+        e.target.value = state.shapeSides;
+      });
+      document.getElementById('chkMirrorX').addEventListener('change', (e) => {
+        state.mirrorX = e.target.checked;
+        showToast(state.mirrorX ? 'Mirror X aktif' : 'Mirror X nonaktif');
+      });
+      document.getElementById('chkMirrorY').addEventListener('change', (e) => {
+        state.mirrorY = e.target.checked;
+        showToast(state.mirrorY ? 'Mirror Y aktif' : 'Mirror Y nonaktif');
+      });
+
+      // Tab Switching
+      function switchTab(tab) {
+        state.activeTab = tab;
+        const isEditor = tab === 'editor';
+        document.getElementById('viewEditor').classList.toggle('hidden', !isEditor);
+        document.getElementById('viewPattern').classList.toggle('hidden', isEditor);
+
+        const tabEd = document.getElementById('tabEditor');
+        const tabPat = document.getElementById('tabPattern');
+        if (isEditor) {
+          tabEd.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-tealacc text-slate-950 shadow';
+          tabPat.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white';
+          renderPixelCanvas();
+        } else {
+          tabPat.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-orangeacc text-slate-950 shadow';
+          tabEd.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white';
+          renderPatternPreview();
+        }
+      }
+
+      document.getElementById('tabEditor').addEventListener('click', () => switchTab('editor'));
+      document.getElementById('tabPattern').addEventListener('click', () => switchTab('pattern'));
+      document.getElementById('btnGoPattern').addEventListener('click', () => switchTab('pattern'));
+
+      // Ukuran Kanvas
+      function resizeGrid(newW, newH) {
+        const w = Math.max(2, Math.min(64, Number(newW) || 8));
+        const h = Math.max(2, Math.min(64, Number(newH) || 8));
+        const next = createEmptyGrid(w, h);
+        for (let y = 0; y < Math.min(state.gridH, h); y++) {
+          for (let x = 0; x < Math.min(state.gridW, w); x++) {
+            next[y][x] = state.pixels[y][x];
+          }
+        }
+        state.gridW = w;
+        state.gridH = h;
+        state.pixels = next;
+        syncGridInputs();
+        pushHistory();
+        renderAll();
+        showToast(`Ukuran kanvas: ${w}×${h}`);
+      }
+
+      document.querySelectorAll('.size-preset').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const s = Number(btn.dataset.size);
+          resizeGrid(s, s);
+        });
+      });
+      document.getElementById('btnApplyGridSize').addEventListener('click', () => {
+        resizeGrid(document.getElementById('inputGridW').value, document.getElementById('inputGridH').value);
+      });
+
+      // Utilitas
+      document.getElementById('btnUndo').addEventListener('click', undo);
+      document.getElementById('btnRedo').addEventListener('click', redo);
+      document.getElementById('btnClear').addEventListener('click', () => {
+        state.pixels = createEmptyGrid(state.gridW, state.gridH);
+        pushHistory();
+        renderAll();
+        showToast('Kanvas dibersihkan');
+      });
+
+      document.getElementById('btnFlipH').addEventListener('click', () => {
+        state.pixels = state.pixels.map(row => row.slice().reverse());
+        pushHistory();
+        renderAll();
+      });
+      document.getElementById('btnFlipV').addEventListener('click', () => {
+        state.pixels = state.pixels.slice().reverse();
+        pushHistory();
+        renderAll();
+      });
+      document.getElementById('btnRotate90').addEventListener('click', () => {
+        const next = createEmptyGrid(state.gridH, state.gridW);
+        for (let y = 0; y < state.gridH; y++) {
+          for (let x = 0; x < state.gridW; x++) {
+            next[x][state.gridH - 1 - y] = state.pixels[y][x];
+          }
+        }
+        const tmp = state.gridW;
+        state.gridW = state.gridH;
+        state.gridH = tmp;
+        state.pixels = next;
+        syncGridInputs();
+        pushHistory();
+        renderAll();
+      });
+
+      document.getElementById('chkShowGrid').addEventListener('change', (e) => {
+        state.showGrid = e.target.checked;
+        renderPixelCanvas();
+      });
+      document.getElementById('chkChecker').addEventListener('change', (e) => {
+        state.showChecker = e.target.checked;
+        renderPixelCanvas();
+      });
+      document.getElementById('chkMergeSVG').addEventListener('change', (e) => {
+        state.mergeSVG = e.target.checked;
+      });
+
+      // Keyboard Shortcuts
+      window.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+          e.preventDefault();
+          if (e.shiftKey) redo();
+          else undo();
+        } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+          e.preventDefault();
+          redo();
+        }
+      });
+
+      // ==================== KONTROL PATTERN MAKER ====================
+      const bindRange = (id, valId, fmt, key) => {
+        const el = document.getElementById(id);
+        const lbl = document.getElementById(valId);
+        if (!el || !lbl) return;
+        el.addEventListener('input', () => {
+          const v = Number(el.value);
+          state.pattern[key] = v;
+          lbl.textContent = fmt(v);
+          renderPatternPreview();
+        });
+      };
+
+      bindRange('patScale', 'valScale', v => `${v.toFixed(2)}×`, 'scale');
+      bindRange('patGapX', 'valGapX', v => `${v} px`, 'gapX');
+      bindRange('patGapY', 'valGapY', v => `${v} px`, 'gapY');
+      bindRange('patOffset', 'valOffset', v => `${v}%`, 'offsetPct');
+      bindRange('patOffsetY', 'valOffsetY', v => `${v}%`, 'offsetYPct');
+      bindRange('patRotation', 'valPatRotation', v => `${v}°`, 'rotation');
+      bindRange('rndScaleVar', 'valRndScale', v => `${v}%`, 'rndScaleVar');
+      bindRange('rndOpacityVar', 'valRndOpacity', v => `${v}%`, 'rndOpacityVar');
+      bindRange('rndSkip', 'valRndSkip', v => `${v}%`, 'rndSkip');
+
+      document.getElementById('artboardPreset').addEventListener('change', (e) => {
+        const val = e.target.value;
+        const customWrap = document.getElementById('customArtboardWrap');
+        if (val === 'custom') {
+          customWrap.classList.remove('hidden');
+        } else {
+          customWrap.classList.add('hidden');
+          const [w, h] = val.split('x').map(Number);
+          state.pattern.artW = w;
+          state.pattern.artH = h;
+          renderPatternPreview();
+        }
+      });
+      document.getElementById('artboardW').addEventListener('change', (e) => {
+        state.pattern.artW = Math.max(100, Math.min(4000, Number(e.target.value) || 1000));
+        renderPatternPreview();
+      });
+      document.getElementById('artboardH').addEventListener('change', (e) => {
+        state.pattern.artH = Math.max(100, Math.min(4000, Number(e.target.value) || 1000));
+        renderPatternPreview();
+      });
+      document.getElementById('patBgColor').addEventListener('input', (e) => {
+        state.pattern.bgColor = e.target.value;
+        renderPatternPreview();
+      });
+      document.getElementById('patBgTransparent').addEventListener('change', (e) => {
+        state.pattern.bgTransparent = e.target.checked;
+        renderPatternPreview();
+      });
+      document.getElementById('chkAutoSeamless').addEventListener('change', (e) => {
+        state.pattern.autoSeamless = e.target.checked;
+        renderPatternPreview();
+        showToast(state.pattern.autoSeamless ? 'Auto Seamless aktif' : 'Auto Seamless nonaktif');
+      });
+      document.getElementById('rndRotate').addEventListener('change', (e) => {
+        state.pattern.rndRotate = e.target.checked;
+        renderPatternPreview();
+      });
+      document.getElementById('rndFlip').addEventListener('change', (e) => {
+        state.pattern.rndFlip = e.target.checked;
+        renderPatternPreview();
+      });
+      document.getElementById('btnRandomizeSeed').addEventListener('click', () => {
+        state.pattern.seed = Math.floor(Math.random() * 99999);
+        renderPatternPreview();
+        showToast(`Seed baru: ${state.pattern.seed}`);
+      });
+      document.getElementById('btnResetRandom').addEventListener('click', () => {
+        state.pattern.rndRotate = false;
+        state.pattern.rndFlip = false;
+        state.pattern.rndScaleVar = 0;
+        state.pattern.rndOpacityVar = 0;
+        state.pattern.rndSkip = 0;
+        document.getElementById('rndRotate').checked = false;
+        document.getElementById('rndFlip').checked = false;
+        document.getElementById('rndScaleVar').value = 0;
+        document.getElementById('rndOpacityVar').value = 0;
+        document.getElementById('rndSkip').value = 0;
+        document.getElementById('valRndScale').textContent = '0%';
+        document.getElementById('valRndOpacity').textContent = '0%';
+        document.getElementById('valRndSkip').textContent = '0%';
+        renderPatternPreview();
+        showToast('Randomisasi direset');
+      });
+
+      // ==================== EKSPOR & SALIN SVG ====================
+      function downloadFile(filename, content) {
+        const blob = new Blob([content], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      function copyText(text, msg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(msg);
+        } catch (err) {
+          showToast('Gagal menyalin kode SVG');
+        }
+        document.body.removeChild(ta);
+      }
+
+      document.getElementById('btnExportPixel').addEventListener('click', () => {
+        downloadFile(`pixpat-tile-${state.gridW}x${state.gridH}.svg`, generateTileSVG());
+        showToast('File SVG Tile berhasil diunduh!');
+      });
+      document.getElementById('btnExportPattern').addEventListener('click', () => {
+        downloadFile(`pixpat-pattern-${state.pattern.artW}x${state.pattern.artH}.svg`, generatePatternSVG(false));
+        showToast('File SVG Pattern berhasil diunduh!');
+      });
+      document.getElementById('btnCopyTileSVG').addEventListener('click', () => {
+        copyText(generateTileSVG(), 'Kode SVG Tile disalin ke clipboard');
+      });
+      document.getElementById('btnCopyPatternSVG').addEventListener('click', () => {
+        copyText(generatePatternSVG(false), 'Kode SVG Pattern disalin ke clipboard');
+      });
+
+      // ==================== CONTOH MOTIF AWAL ====================
+      function loadSampleMotif() {
+        state.gridW = 8;
+        state.gridH = 8;
+        const c1 = '#14B8A6';
+        const c2 = '#F97316';
+        const c3 = '#FACC15';
+        state.pixels = [
+          [null, null, null, c1, c1, null, null, null],
+          [null, null, c1, c1, c1, c1, null, null],
+          [null, c1, null, c2, c2, null, c1, null],
+          [c1, c1, c2, c3, c3, c2, c1, c1],
+          [c1, c1, c2, c3, c3, c2, c1, c1],
+          [null, c1, null, c2, c2, null, c1, null],
+          [null, null, c1, c1, c1, c1, null, null],
+          [null, null, null, c1, c1, null, null, null],
+        ];
+        syncGridInputs();
+        pushHistory();
+        renderAll();
+      }
+
+      document.getElementById('btnSampleArt').addEventListener('click', () => {
+        loadSampleMotif();
+        showToast('Contoh motif geometris dimuat');
+      });
+
+      // Responsif saat ukuran layar berubah
+      window.addEventListener('resize', () => {
+        if (state.activeTab === 'editor') renderPixelCanvas();
+      });
+
+      // ==================== TEMA TAMPILAN ====================
+      const themeSelect = document.getElementById('themeSelect');
+      function applyTheme(theme) {
+        const validTheme = theme === 'light' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', validTheme);
+        document.documentElement.classList.toggle('dark', validTheme === 'dark');
+        if (themeSelect) themeSelect.value = validTheme;
+        try {
+          localStorage.setItem('pixpat-theme', validTheme);
+        } catch (e) {}
+      }
+      if (themeSelect) {
+        themeSelect.addEventListener('change', (e) => {
+          applyTheme(e.target.value);
+          showToast(`Tema diubah ke: ${e.target.options[e.target.selectedIndex].text}`);
+        });
+      }
+      const savedTheme = (() => {
+        try { return localStorage.getItem('pixpat-theme'); } catch (e) { return null; }
+      })();
+      applyTheme(savedTheme || 'dark');
+
+      // ==================== INISIALISASI ====================
+      renderSwatches();
+      loadSampleMotif();
+      selectTool('pen');
+    })();
+  </script>
+</body>
+</html>
